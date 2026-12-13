@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DENSITY LAB PRO | آزمایشگاه چگالی</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1424;color:#fff;font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:24px 12px;background:linear-gradient(120deg,#102b49,#123b50);border-bottom:2px solid #00d9ff}
+h1{margin:0;color:#00e5ff;font-size:clamp(23px,4vw,32px)}
+header p{color:#c3e9f5;margin:10px 0 0}
+main{max-width:1180px;margin:auto;padding:15px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:15px}
+.panel,.scene,.results{background:#19283d;border:1px solid #34516d;border-radius:15px;padding:16px;min-width:0}
+h2{text-align:center;color:#00d9ff;font-size:19px}
+label{display:block;margin-top:15px;font-size:14px}
+select,input{width:100%;margin-top:8px}
+select{padding:11px;border-radius:8px;background:#263c55;color:white;border:1px solid #45617c}
+input{accent-color:#00e5ff}
+button{width:100%;padding:13px;margin-top:14px;border:0;border-radius:9px;background:#00cba9;font-weight:bold;font-size:15px;cursor:pointer}
+button:focus,select:focus,input:focus{outline:2px solid #8ceaff;outline-offset:2px}
+.reset{background:#e8ad45;color:#182130}
+canvas{width:100%;height:auto;display:block;background:#101f33;border-radius:12px}
+.info{background:#10243a;padding:13px;border-radius:10px;margin-top:12px;line-height:2;text-align:center}
+.results{margin-top:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#10243a;padding:13px;border-radius:10px;text-align:center;border:1px solid #34516d;min-width:0}
+.card small{color:#a8c8dd}
+.card strong{display:block;color:#00e5ff;font-size:17px;margin-top:8px;overflow-wrap:anywhere}
+.bar{height:14px;background:#30465d;border-radius:20px;overflow:hidden;margin-top:10px}
+.fill{height:100%;background:#00d9ff;width:0%;transition:width .5s}
+.explanation{line-height:2;color:#d5e8f4;padding:10px}
+footer{text-align:center;padding:20px;color:#789bb5;font-size:12px}
+@media(max-width:750px){
+  main{grid-template-columns:1fr;padding:10px;gap:12px}
+  header{padding:18px 10px}
+  header p{font-size:14px;line-height:1.8}
+  .panel,.scene,.results{padding:13px;border-radius:13px}
+  h2{font-size:18px;margin:8px 0 14px}
+  label{font-size:16px;line-height:1.8;margin-top:17px}
+  select{font-size:16px;min-height:48px;padding:12px}
+  input[type=range]{height:30px;margin:10px 0;touch-action:pan-y}
+  button{font-size:17px;min-height:50px;padding:14px;margin-top:12px}
+  .info{font-size:16px;padding:12px;line-height:1.9}
+  .card{padding:12px 8px}
+  .card small{font-size:13px}
+  .card strong{font-size:16px}
+  .explanation{font-size:15px;line-height:1.9;padding:8px}
+  .bar{height:16px}
+}
+@media(max-width:390px){
+  main{padding:8px}
+  .cards{gap:7px}
+  .card strong{font-size:14px}
+  .card small{font-size:12px}
+  header h1{font-size:22px}
+  canvas{border-radius:9px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ DENSITY LAB PRO ⚡</h1>
+<p>آزمایشگاه تعاملی چگالی و نیروی شناوری | فیزیک دهم</p>
+</header>
+<main>
+<section class="panel">
+<h2>🎛 کنترل آزمایش</h2>
+<label for="liquid">نوع مایع</label>
+<select id="liquid">
+<option value="1">آب (1 g/cm³)</option>
+<option value="0.9">روغن (0.9 g/cm³)</option>
+<option value="0.83">گازوئیل (0.83 g/cm³)</option>
+</select>
+<label for="material">جنس جسم (برای نمایش)</label>
+<select id="material">
+<option value="0.6">چوب</option><option value="2.6">سنگ</option>
+<option value="7.8">آهن</option><option value="0.95">پلاستیک</option>
+<option value="2.7">آلومینیوم</option><option value="custom">جسم دلخواه</option>
+</select>
+<label for="shape">شکل جسم</label>
+<select id="shape">
+<option value="cube">مکعب</option><option value="sphere">کره</option>
+<option value="cylinder">استوانه</option>
+</select>
+<label for="volume">حجم جسم: <span id="vnum">100</span> cm³</label>
+<input id="volume" type="range" min="10" max="500" value="100">
+<label for="mass">جرم جسم: <span id="mnum">60</span> g</label>
+<input id="mass" type="range" min="10" max="3000" value="60">
+<label for="depth">عمق شروع: <span id="dnum">10</span> cm</label>
+<input id="depth" type="range" min="0" max="100" value="10">
+<button id="run">▶ اجرای آزمایش</button>
+<button class="reset" id="reset">↻ بازنشانی</button>
+<p class="explanation">جرم و حجم را تنظیم کن. چگالی جسم از تقسیم جرم بر حجم به دست می‌آید.</p>
+</section>
+<section>
+<div class="scene">
+<h2>🧪 مخزن آزمایش</h2>
+<canvas id="tank" width="650" height="420" aria-label="نمایش جسم درون مایع"></canvas>
+<div class="info" id="status" aria-live="polite">برای شروع، دکمه اجرای آزمایش را بزنید.</div>
+</div>
+<div class="results">
+<h2>📊 نتایج محاسبات</h2>
+<div class="cards">
+<div class="card"><small>چگالی جسم</small><strong id="density">---</strong></div>
+<div class="card"><small>چگالی مایع</small><strong id="liquidDensity">---</strong></div>
+<div class="card"><small>وزن جسم</small><strong id="weight">---</strong></div>
+<div class="card"><small>نیروی شناوری</small><strong id="buoyancy">---</strong></div>
+<div class="card"><small>حجم فرورفته</small><strong id="submerged">---</strong></div>
+<div class="card"><small>نیروی خالص رو به پایین</small><strong id="netForce">---</strong></div>
+</div>
+<h3>مقایسه چگالی جسم و مایع</h3>
+<div class="bar"><div class="fill" id="densityBar"></div></div>
+<p id="comparison" class="explanation">اطلاعات آزمایش پس از اجرا نمایش داده می‌شود.</p>
+<h3>📚 نتیجه علمی آزمایش</h3>
+<div class="explanation" id="explanation">هنوز آزمایشی اجرا نشده است.</div>
+</div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("tank"),ctx=canvas.getContext("2d");
+let y=170,animationId=null;
+const liquidColors={"1":"#168bcc","0.9":"#b78a22","0.83":"#98744a"};
+const objectColors={"چوب":"#d6a15b","سنگ":"#a6a6a6","آهن":"#8299b2","پلاستیک":"#e45b7a","آلومینیوم":"#c5d6e5","جسم دلخواه":"#9b8bea"};
+function getData(){
+ const mass=Number($("mass").value),volume=Number($("volume").value);
+ const ld=Number($("liquid").value),density=mass/volume,weight=mass/1000*9.81;
+ let state,explanation,submergedFraction,buoyancy,netForce;
+ const difference=density-ld;
+ if(difference < -0.000001){
+  state="شناوری";
+  submergedFraction=density/ld;
+  buoyancy=weight;
+  netForce=0;
+  explanation="چگالی جسم کمتر از چگالی مایع است. جسم پس از بالا آمدن روی سطح می‌ایستد و بخشی از آن بیرون مایع باقی می‌ماند. در حالت شناوری، نیروی شناوری با وزن جسم برابر است.";
+ }else if(Math.abs(difference)<=0.000001){
+  state="غوطه‌وری (تعادل درون مایع)";
+  submergedFraction=1;
+  buoyancy=weight;
+  netForce=0;
+  explanation="چگالی جسم با چگالی مایع برابر است. جسم کاملاً در مایع قرار می‌گیرد و در هر عمقی می‌تواند معلق بماند؛ نیروی شناوری با وزن جسم برابر است.";
+ }else{
+  state="فرو‌روی";
+  submergedFraction=1;
+  buoyancy=ld*volume/1000*9.81;
+  netForce=weight-buoyancy;
+  explanation="چگالی جسم بیشتر از چگالی مایع است. جسم کاملاً در مایع فرو می‌رود و به سمت کف حرکت می‌کند. پس از رسیدن به کف، نیروی تکیه‌گاه نیز در تعادل نقش دارد.";
+ }
+ return {mass,volume,ld,density,weight,state,explanation,submergedFraction,
+  submergedVolume:volume*submergedFraction,buoyancy,netForce};
+}
+function geometry(){
+ const volume=Number($("volume").value);
+ const shape=$("shape").value;
+ const size=Math.max(32,Math.min(88,28+Math.sqrt(volume)*3.1));
+ if(shape==="cylinder")return {w:size*.9,h:size*1.12};
+ return {w:size,h:size};
+}
+function draw(){
+ const d=getData(),g=geometry();
+ ctx.clearRect(0,0,650,420);
+ // مخزن و مایع
+ ctx.lineWidth=5;ctx.strokeStyle="#d8efff";ctx.strokeRect(120,45,400,330);
+ ctx.fillStyle=liquidColors[String(d.ld)];ctx.fillRect(125,110,390,260);
+ // خطوط عمق ملایم
+ ctx.strokeStyle="rgba(255,255,255,.13)";ctx.lineWidth=1;
+ for(let yy=160;yy<365;yy+=50){ctx.beginPath();ctx.moveTo(130,yy);ctx.lineTo(510,yy);ctx.stroke();}
+ // جسم
+ const material=$("material").selectedOptions[0].text;
+ ctx.fillStyle=objectColors[material];ctx.strokeStyle="#fff";ctx.lineWidth=3;
+ const shape=$("shape").value;
+ if(shape==="sphere"){
+  ctx.beginPath();ctx.arc(320,y,g.w/2,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }else if(shape==="cylinder"){
+  ctx.fillRect(320-g.w/2,y-g.h/2,g.w,g.h);
+  ctx.beginPath();ctx.ellipse(320,y-g.h/2,g.w/2,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(320,y+g.h/2,g.w/2,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeRect(320-g.w/2,y-g.h/2,g.w,g.h);
+ }else{
+  ctx.fillRect(320-g.w/2,y-g.h/2,g.w,g.h);ctx.strokeRect(320-g.w/2,y-g.h/2,g.w,g.h);
+ }
+ // سطح مایع روی تصویر جسم می‌آید تا مرز سطح واضح باشد
+ ctx.strokeStyle="#a5f0ff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(125,110);ctx.lineTo(515,110);ctx.stroke();
+ ctx.fillStyle="white";ctx.font="27px Tahoma";ctx.textAlign="center";
+ ctx.fillText($("liquid").selectedOptions[0].text,320,85);
+ ctx.font="22px Tahoma";ctx.fillText(d.state,320,398);
+ // راهنمای بیرون/داخل مایع
+ ctx.font="19px Tahoma";ctx.fillStyle="#d8efff";ctx.textAlign="right";
+ ctx.fillText("سطح مایع",505,103);
+}
+function showResults(d){
+ $("density").textContent=d.density.toFixed(3)+" g/cm³";
+ $("liquidDensity").textContent=d.ld.toFixed(2)+" g/cm³";
+ $("weight").textContent=d.weight.toFixed(3)+" N";
+ $("buoyancy").textContent=d.buoyancy.toFixed(3)+" N";
+ $("submerged").textContent=(d.submergedFraction*100).toFixed(1)+"٪";
+ $("netForce").textContent=d.netForce.toFixed(3)+" N";
+ $("status").textContent="حالت جسم: "+d.state;
+ $("densityBar").style.width=Math.min(100,d.density/8*100)+"%";
+ $("comparison").textContent="نسبت چگالی جسم به مایع: "+(d.density/d.ld).toFixed(2);
+ $("explanation").textContent=d.explanation;
+}
+function experiment(){
+ const d=getData(),g=geometry();
+ let targetY;
+ if(d.state==="شناوری"){
+  // بخشی از جسم زیر سطح و بقیه بالای سطح
+  targetY=110+(d.submergedFraction-0.5)*g.h;
+ }else if(d.state==="غوطه‌وری (تعادل درون مایع)"){
+  targetY=235;
+ }else{
+  targetY=370-g.h/2;
+ }
+ if(animationId!==null)cancelAnimationFrame(animationId);
+ y=Math.max(110+g.h/2,Math.min(360-g.h/2,110+Number($("depth").value)*2.1));
+ showResults(d);
+ function animate(){
+  const diff=targetY-y;
+  if(Math.abs(diff)>0.6){y+=diff*0.085;draw();animationId=requestAnimationFrame(animate);}
+  else{y=targetY;draw();animationId=null;}
+ }
+ animate();
+}
+function update(){
+ $("vnum").textContent=$("volume").value;
+ $("mnum").textContent=$("mass").value;
+ $("dnum").textContent=$("depth").value;
+}
+function resetLab(){
+ $("liquid").value="1";$("material").value="0.6";$("shape").value="cube";
+ $("volume").value=100;$("mass").value=60;$("depth").value=10;
+ update();experiment();
+}
+["volume","mass","depth","liquid","material","shape"].forEach(id=>{
+ $(id).addEventListener("input",()=>{update();draw();});
+ $(id).addEventListener("change",()=>{update();draw();});
+});
+$("run").addEventListener("click",experiment);
+$("reset").addEventListener("click",resetLab);
+update();draw();
+</script>
+</body>
+</html>
